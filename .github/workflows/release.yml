@@ -97,37 +97,16 @@ jobs:
               --title "$GITHUB_REF_NAME"
           fi
 
-      - name: Check for npm token
-        id: npm_token
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ -n "${NPM_TOKEN:-}" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::NPM_TOKEN secret is not set; skipping npm publish. Add it under Settings → Secrets and variables → Actions to enable publishing."
-          fi
-
-      # A second setup-node writes an .npmrc with the registry + auth mapping only
-      # for the publish steps, keeping the earlier `pnpm install` free of any auth
-      # config. The publish itself uses `npm` (pnpm 10 delegates publishing to the
-      # npm CLI anyway), which avoids pnpm's stricter .npmrc env-expansion rules.
+      # Trusted publishing authenticates through OIDC (`id-token: write` above),
+      # so no publish token is injected here. The second setup-node only pins the
+      # npm registry for the publish step; publishing uses the `npm` CLI directly.
       - name: Set up Node.js for the npm registry
-        if: steps.npm_token.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '26.15.0'
           registry-url: 'https://registry.npmjs.org'
-          always-auth: true
 
       - name: Publish to npm
-        if: steps.npm_token.outputs.present == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail

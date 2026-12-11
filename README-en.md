@@ -253,7 +253,7 @@ If you skip pushing here, you can push manually later:
 git push && git push origin vX.Y.Z
 ```
 
-Pushing a `v*` tag triggers GitHub Actions (`.github/workflows/release.yml`): it verifies the tag matches the `package.json` version, runs `fmt:check`, `lint:check`, `typecheck`, `test`, and `build`, creates a GitHub Release, and publishes to npm when `NPM_TOKEN` is configured in the repository.
+Pushing a `v*` tag triggers GitHub Actions (`.github/workflows/release.yml`): it verifies the tag matches the `package.json` version, runs `fmt:check`, `lint:check`, `typecheck`, `test`, and `build`, creates a GitHub Release, and publishes to npm through npm Trusted publishing (OIDC) with no long-lived token configured.
 
 ## Tech Stack
 

@@ -254,7 +254,7 @@ pnpm release
 git push && git push origin vX.Y.Z
 ```
 
-推送 `v*` 标签会触发 GitHub Actions (`.github/workflows/release.yml`): 校验标签与 `package.json` 版本一致, 依次执行 `fmt:check`, `lint:check`, `typecheck`, `test` 和 `build`, 创建 GitHub Release, 并在仓库配置了 `NPM_TOKEN` 时发布到 npm.
+推送 `v*` 标签会触发 GitHub Actions (`.github/workflows/release.yml`): 校验标签与 `package.json` 版本一致, 依次执行 `fmt:check`, `lint:check`, `typecheck`, `test` 和 `build`, 创建 GitHub Release, 并通过 npm Trusted publishing (OIDC) 发布到 npm, 无需配置长期 token.
 
 ## 技术栈
 
