@@ -4,7 +4,8 @@
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
   "editor.formatOnSaveMode": "file",
-  "js/ts.tsdk.path": "node_modules/tsrs/lib",
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
   "search.exclude": {
     "**/coverage": true,
     "**/dist": true
