@@ -16,6 +16,7 @@
 | [0008](0008-chart-rendering.md)          | 图表与行情角标渲染     |
 | [0009](0009-testing-and-verification.md) | 测试与验证             |
 | [0010](0010-build-and-release.md)        | 构建与发布             |
+| [0011](0011-component-contracts.md)      | 公共组件契约与主题     |
 
 ## 记录决策
 

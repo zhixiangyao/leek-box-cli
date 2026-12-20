@@ -47,4 +47,4 @@ description: 新增一个命令的完整流程. 覆盖注册表, 组件映射, �
 
 ## 6. 文档和验证
 
-命令列表变化时更新 `AGENTS.md` 的当前命令说明和 `docs/architecture.md`. 然后运行 `.agents/skills/verify/SKILL.md`.
+命令列表变化时更新 `AGENTS.md` 的命令说明和 `docs/adr/0002-cli-and-command-routing.md` 的路由决策. 然后运行 `.agents/skills/verify/SKILL.md`.

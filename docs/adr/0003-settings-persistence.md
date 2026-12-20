@@ -10,6 +10,8 @@
 ## 决策
 
 - 所有 settings 与 stocks 写入都在 `withFileLock()` 内重读最新文档, 只合并当前操作负责的字段, 再原子替换.
+- 配置目录优先级为非空 `XDG_CONFIG_HOME`, Windows `%APPDATA%`, `~/.config`. 空字符串的 `XDG_CONFIG_HOME` 按未设置处理.
+- 所有数值设置更新都经过 `normalizeSettings()`, 始终保证 `minimumRequestDurationMs <= requestTimeoutMs`.
 - 锁通过同目录临时文件加 hard link 发布: 目标 lock 文件一出现就是完整元数据, 不会暴露空文件. 写入临时文件后 rename 替换目标文件.
 - 锁元数据含随机 token, pid 和 createdAt. 释放前校验 token, 避免删掉已被其他进程接管的锁. 存活进程且未超过 30 秒 lease 时不清理.
 - 元数据读不懂的锁按残留处理. 只按 mtime 清理会受机器时钟偏移影响: 偏移为正时, 清理可能永远晚于 busy 超时. 因此保留一半等待预算给这类清理, `LOCK_UNREADABLE_GRACE_MS` 由 `LOCK_TIMEOUT_MS` 折半派生, 不再合并成独立常量.

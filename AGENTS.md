@@ -6,7 +6,7 @@
 
 终端 UI 的 Ink 通用 API (组件, hooks, render) 见 `node_modules/ink/readme.md` (ink 8.x 官方手册).
 
-本文只保留每次都要遵守的硬约束和大纲. 具体实现约定在 `docs/`, 决策原因在 `docs/adr/`, 按需流程在 `.agents/skills/`. 动到对应区域前先读对应文档. 文档与源码冲突时以源码为唯一事实来源.
+本文保留实现约定和每次都要遵守的硬约束. 决策原因在 `docs/adr/`, 按需流程在 `.agents/skills/`. `docs/` 只保留 `adr/`, 实现约定直接写入本文. 文档与源码冲突时以源码为唯一事实来源.
 
 ## 命令
 
@@ -33,26 +33,26 @@ pnpm release          # 交互式创建 release commit 和 tag
 ## 文档
 
 - `README.md` 和 `README-en.md` 面向使用者: 功能, 环境要求, 安装, 使用和数据源, 两者必须同步. `apps/cli/README.md` 与 `apps/cli/README-en.md` 是 npm 包副本, 随根目录同名文件同步.
-- `AGENTS.md` 面向开发者和 agent: 命令, 目录大纲, 硬约束和文档索引. 不复述 ADR 的决策细节.
-- `docs/*.md` 记录主题实现约定, 回答 "怎么做".
-- `docs/adr/` 记录非显而易见的决策, 回答 "为什么", 索引和记录规则见 `docs/adr/README.md`.
-- `.agents/skills/` 记录按需执行的流程, 例如验证, 新增命令, 新增设置项, 发布和清理注释.
+- `AGENTS.md` 面向开发者和 agent: 命令, 目录大纲, 实现约定和硬约束. 不复述 ADR 的决策细节.
+- `docs/` 只保留 `adr/`. ADR 记录非显而易见的决策, 回答 "为什么", 索引和记录规则见 `docs/adr/README.md`.
+- `.agents/skills/` 记录按需执行的流程, 例如验证, 新增测试, 新增命令, 新增设置项, 发布和清理注释.
 
 ## 文档索引
 
-| 改什么                                                          | 先读                             |
-| --------------------------------------------------------------- | -------------------------------- |
-| 目录职责, 依赖方向, 命令注册与路由, Command/hook/store 分层     | `docs/architecture.md`           |
-| CLI 参数解析, 启动流程, 退出                                    | `docs/cli.md`                    |
-| 浮层和输入, Card/Dialog/Text, CheckboxGrid, TextInput, 主题应用 | `docs/ui.md`                     |
-| Settings 状态, 主题常量, settings.json 格式, 文件锁和持久化     | `docs/settings.md`               |
-| 语言, 文案键, 插值和复数, 单位与列宽                            | `docs/i18n.md`                   |
-| 轮询, 请求 timeout 和 minimum duration, 行情解析                | `docs/data.md`                   |
-| 看板数据模型, 选择滚动, 排序, 指数角标                          | `docs/stock-list.md`             |
-| 测试约定, 覆盖率, 验证命令, PTY 冒烟                            | `docs/testing.md`                |
-| 代码和界面规范                                                  | `docs/conventions.md`            |
-| 决策背景和权衡                                                  | `docs/adr/README.md`             |
-| 验证, 新增命令, 新增设置项, 发布, 清理注释                      | `.agents/skills/<name>/SKILL.md` |
+| 改什么                                 | 先读                                        |
+| -------------------------------------- | ------------------------------------------- |
+| 文档分层与代码注释                     | `docs/adr/0001-documentation.md`            |
+| 命令注册, 路由和分层                   | `docs/adr/0002-cli-and-command-routing.md`  |
+| Settings 状态和持久化                  | `docs/adr/0003-settings-persistence.md`     |
+| 浮层和输入                             | `docs/adr/0004-terminal-ui-and-input.md`    |
+| 公共组件和主题                         | `docs/adr/0011-component-contracts.md`      |
+| 语言, 文案键和单位列宽                 | `docs/adr/0005-i18n-and-quote-columns.md`   |
+| 轮询, 请求和行情解析                   | `docs/adr/0006-market-data-and-polling.md`  |
+| 看板视图和删除流程                     | `docs/adr/0007-stock-list-view-state.md`    |
+| 图表和指数角标                         | `docs/adr/0008-chart-rendering.md`          |
+| 测试和验证                             | `docs/adr/0009-testing-and-verification.md` |
+| 构建和发布                             | `docs/adr/0010-build-and-release.md`        |
+| 新增测试, 命令, 设置项, 发布, 清理注释 | `.agents/skills/<name>/SKILL.md`            |
 
 ## 核心原则
 
@@ -91,7 +91,17 @@ docs/adr/                    架构决策记录
 .agents/skills/              按需执行的流程
 ```
 
-完整依赖方向 (`commands/components -> hooks/stores -> settings/file -> settings/schema -> lib` 等) 见 `docs/architecture.md`.
+依赖方向保持为:
+
+```text
+commands/components -> hooks/stores -> settings/file -> settings/schema -> lib
+components -> navigation (DialogMenu 读 MENU_ITEMS; navigation 不反向 import commands)
+main -> cli/run + navigation/registry + settings/persistence -> stores -> settings/file
+cli/run -> cli/args + navigation/registry (未知命令的可用命令列表)
+api/lib/tools -> stores/useSettingsStore (读取最新请求配置; api 唯一的 stores 依赖)
+navigation -> i18n (只依赖 i18n 类型, 不 import commands)
+lib, settings/{schema,file,lock,persistence}, api, cli, stores, hooks/useTranslation, main -> i18n
+```
 
 ## 硬约束
 

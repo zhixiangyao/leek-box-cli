@@ -17,7 +17,10 @@
 - minimum duration 只补成功请求, 失败和 HTTP error 立即返回. 补时期间仍响应调用方中止.
 - 实时行情必须先读 `arrayBuffer()` 再用 `TextDecoder('gbk')` 解码. `response.text()` 无法按 GBK 正确解码.
 - 腾讯用空格把短名称补齐到固定显示宽度, 解析时去掉全部空白字符, 否则名称列截断会按填充空格计数.
+- 解析层是纯函数: `parseQuoteText()`, `parseIntradayResponse()`, `parseFiveDayResponse()`, `parseHistoricalResponse()`.
+- 对外请求函数为 `fetchQuotes()`, `fetchQuoteNames()`, `fetchIntraday()`, `fetchFiveDay()`, `fetchHistorical()`. `fetchQuoteNames()` 是 `fetchQuotes()` 的投影, 不重复套 timing wrapper.
 - 年 K 用后复权月 K 在本地按年份聚合: 年末收盘价, 区间最高/最低和累计成交量.
+- A 股颜色为涨红跌绿平灰, 可切换为涨绿跌红. 停牌只替换数值列为 `common.suspended`, 接口缺失显示 `common.noData`, 代码和名称列照常显示. 图表数据和行情语义色不受主题 preset 覆盖.
 - 可能跨轮次的异步结果必须带代数或当前参数检查. 离开页面再进入时, 上一轮的结果不落地, 也不得清空新一轮的数据.
 
 ## 影响

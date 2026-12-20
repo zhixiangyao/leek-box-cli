@@ -39,4 +39,4 @@ UI 只更新 `useSettingsStore`, 不直接写文件. 持久化由 `settingsPersi
 
 ## 5. 文档和验证
 
-更新 `docs/settings.md` 的字段, 默认值和 JSON 示例, 然后运行 `.agents/skills/verify/SKILL.md`.
+更新 `AGENTS.md` 的设置约定和 `docs/adr/0003-settings-persistence.md` 的受影响决策, 然后运行 `.agents/skills/verify/SKILL.md`.
