@@ -1,81 +1,47 @@
 {
-  "name": "leek-box-cli",
-  "version": "0.9.4",
-  "description": "韭菜盒子, 终端股票自选股看板, 基于 Ink 构建的交互式 CLI 工具",
-  "keywords": [
-    "a股",
-    "cli",
-    "ink",
-    "quote",
-    "stock",
-    "tui",
-    "韭菜盒子"
-  ],
-  "homepage": "https://github.com/zhixiangyao/leek-box-cli#readme",
-  "bugs": {
-    "url": "https://github.com/zhixiangyao/leek-box-cli/issues"
-  },
-  "license": "MIT",
-  "author": "zhixiangyao",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zhixiangyao/leek-box-cli.git"
-  },
-  "bin": {
-    "leek-box-cli": "dist/main.mjs"
-  },
-  "files": [
-    "dist/main.mjs"
-  ],
-  "type": "module",
-  "publishConfig": {
-    "access": "public"
-  },
+  "name": "leek-box",
+  "version": "0.1.0",
+  "private": true,
+  "description": "韭菜盒子 monorepo: 终端股票自选股看板与仓库工具链",
+  "author": "zhixiangyao <blueskyzx@icloud.com> <https://github.com/zhixiangyao>",
   "scripts": {
-    "build": "vite build",
-    "dev": "tsx src/main.tsx",
-    "mock": "tsx scripts/mock.ts",
-    "preview": "node dist/main.mjs",
+    "postinstall": "simple-git-hooks && pnpm build:plugins",
+    "------------- TURBO -------------": "",
+    "dev": "pnpm --filter leek-box-cli dev",
+    "mock": "pnpm --filter leek-box-cli mock",
+    "preview": "pnpm --filter leek-box-cli preview",
+    "build": "turbo run build",
+    "build:apps": "turbo run build --filter=\"./apps/*\"",
+    "build:plugins": "turbo run build --filter=\"./plugins/*\"",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test --filter=leek-box-cli",
+    "test:coverage": "turbo run test:coverage --filter=leek-box-cli",
     "------------- TOOLS -------------": "",
-    "release": "tsx scripts/release.tsx",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "release": "pnpm --filter leek-box-cli release",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --fix",
     "lint:check": "oxlint",
-    "lint-staged": "lint-staged",
-    "prepare": "simple-git-hooks"
-  },
-  "dependencies": {
-    "ink": "8.0.0",
-    "react": "19.3.1",
-    "string-width": "9.0.0",
-    "zustand": "5.1.0"
+    "lint-staged": "lint-staged"
   },
   "devDependencies": {
-    "@types/node": "26.6.12",
-    "@types/react": "19.3.4",
-    "@vitest/coverage-v8": "5.1.2",
-    "lint-staged": "17.7.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
-    "simple-git-hooks": "2.14.0",
-    "tsrs": "7.1.0",
-    "tsx": "4.23.16",
-    "vite": "8.4.4",
-    "vitest": "5.1.2"
+    "lint-staged": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-plugin-comment": "workspace:*",
+    "simple-git-hooks": "catalog:",
+    "tsrs": "catalog:",
+    "turbo": "catalog:"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged && pnpm typecheck && pnpm test"
   },
   "lint-staged": {
     "**/*.{js,cjs,mjs,jsx,ts,mts,tsx}": [
-      "oxlint"
+      "pnpm lint:check"
     ],
     "**/*.{js,cjs,mjs,jsx,ts,mts,tsx,html,md,json,css}": [
-      "oxfmt --check"
+      "pnpm fmt:check"
     ]
   },
   "engines": {

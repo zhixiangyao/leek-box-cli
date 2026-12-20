@@ -2,6 +2,8 @@
 
 ## 目录和职责
 
+以下路径相对于 `apps/cli/`:
+
 ```text
 src/main.tsx                 入口接线: run(), Ink render, persistence start/stop
 src/app.tsx                  无浮层时的 esc/q 输入, command 装配 (COMMAND_COMPONENTS), 浮层绘制顺序
@@ -43,15 +45,15 @@ navigation -> i18n (只依赖 i18n 类型, 不 import commands)
 lib, settings/{schema,file,lock,persistence}, api, cli, stores, hooks/useTranslation, main -> i18n
 ```
 
-`src/i18n/**` 是叶子层, 只依赖 `node:process`, 不导入项目内任何模块. i18n 不得导入 `src/lib`, `src/settings` 或 `src/stores`; 反过来 `src/lib` 与 `src/settings` 也不得为了拿文案类型而反过来定义领域类型 (见 `BorderStyle` 的做法).
+`apps/cli/src/i18n/**` 是叶子层, 只依赖 `node:process`, 不导入项目内任何模块. i18n 不得导入 `apps/cli/src/lib`, `apps/cli/src/settings` 或 `apps/cli/src/stores`; 反过来 `apps/cli/src/lib` 与 `apps/cli/src/settings` 也不得为了拿文案类型而反过来定义领域类型 (见 `BorderStyle` 的做法).
 
-中性组件不得导入具体 command. React 生命周期, `useInput`, Ink ref 和布局测量不得进入 store, `src/lib` 或 `src/settings`.
+中性组件不得导入具体 command. React 生命周期, `useInput`, Ink ref 和布局测量不得进入 store, `apps/cli/src/lib` 或 `apps/cli/src/settings`.
 
 ## 命令注册和路由
 
-`src/navigation/registry.ts` 是命令元数据的唯一来源, 每项含 `title` 和 `description`. 两项都由 CLI help 用 `t()` 解析, `title` 另外被 DialogMenu 当作菜单 label (两者都从 `COMMAND_REGISTRY_ENTRIES` 派生).
+`apps/cli/src/navigation/registry.ts` 是命令元数据的唯一来源, 每项含 `title` 和 `description`. 两项都由 CLI help 用 `t()` 解析, `title` 另外被 DialogMenu 当作菜单 label (两者都从 `COMMAND_REGISTRY_ENTRIES` 派生).
 
-注册表**不持有命令组件**: 组件映射是 `src/app.tsx` 里的 `COMMAND_COMPONENTS`, 类型为 `Record<Command, ComponentType>`, 由它强制穷尽 (漏配组件或多写键都编译不过). 命令组件不接 props, navigation 也不向它传值, 因此没有 `CommandComponentProps` 这类"已翻译字符串"入参类型: 注册表对外交出的只有 `MessageKey`, 由消费方自己 `t()`, navigation 因此不 import commands.
+注册表**不持有命令组件**: 组件映射是 `apps/cli/src/app.tsx` 里的 `COMMAND_COMPONENTS`, 类型为 `Record<Command, ComponentType>`, 由它强制穷尽 (漏配组件或多写键都编译不过). 命令组件不接 props, navigation 也不向它传值, 因此没有 `CommandComponentProps` 这类"已翻译字符串"入参类型: 注册表对外交出的只有 `MessageKey`, 由消费方自己 `t()`, navigation 因此不 import commands.
 
 `Command`, `COMMAND_LIST`, `isCommand()` 和 `toCommand()` 均从注册表派生. 新增命令要动三处: 注册表 (Command 联合类型 + `title` / `description` 两个 MessageKey), app.tsx 的 `COMMAND_COMPONENTS`, 以及命令自己 `index.tsx` 里的 title / hint 键; 其余全部派生, CLI help, 菜单, 路由都不维护第二份映射. 新命令的文案键要在三份 catalog 补齐.
 
@@ -68,7 +70,7 @@ lib, settings/{schema,file,lock,persistence}, api, cli, stores, hooks/useTransla
 >
 ```
 
-注册表里的 `title` 不是给命令组件读的; 同一句文案在两边各写一次 `MessageKey` 是刻意的: 键名写错由 `MessageKey` 类型拦住, 张冠李戴 (例如 StockAdd 用了 stockList 的键) 由各命令自己的测试文件 (`tests/stockList.test.tsx`, `tests/stockAdd.test.tsx`, `tests/stockRemove.test.tsx`, `tests/settingsCommand.test.tsx`) 逐命令断言标题与 hint 整串兜住.
+注册表里的 `title` 不是给命令组件读的; 同一句文案在两边各写一次 `MessageKey` 是刻意的: 键名写错由 `MessageKey` 类型拦住, 张冠李戴 (例如 StockAdd 用了 stockList 的键) 由各命令自己的测试文件 (`apps/cli/tests/stockList.test.tsx`, `apps/cli/tests/stockAdd.test.tsx`, `apps/cli/tests/stockRemove.test.tsx`, `apps/cli/tests/settingsCommand.test.tsx`) 逐命令断言标题与 hint 整串兜住.
 
 ## Command, hook 和 store 分层
 
@@ -97,9 +99,9 @@ useFeatureStore.ts
   可注入依赖
 ```
 
-命令可以把展示部分抽成 `src/commands/<Feature>/components/` 下的组件: 它只接 props 和窄 selector 订阅, 不持有业务状态, 也不接 `useInput` (目前只有 StockList 的 StockTable).
+命令可以把展示部分抽成 `apps/cli/src/commands/<Feature>/components/` 下的组件: 它只接 props 和窄 selector 订阅, 不持有业务状态, 也不接 `useInput` (目前只有 StockList 的 StockTable).
 
-Add, Remove, StockList 和 StockDetail 的复杂 store 使用 `createXxxStore(dependencies)`. 网络, 文件和时间通过 dependencies 注入, 不使用 DI 容器. `useSettingsStore` 是纯内存投影, 不注入依赖. 注入字段直接写 `typeof` 指向真实函数 (`fetchQuotes: typeof fetchQuotes`), 不手抄函数签名; 只有没有对应真实函数的字段 (`now`) 才手写签名, 并在注释里说明原因.
+Add, Remove, StockList 和 StockDetail 的复杂 store 使用 `createXxxStore(dependencies)`. 网络, 文件和时间通过 dependencies 注入, 不使用 DI 容器. `useSettingsStore` 是纯内存投影, 不注入依赖. 注入字段直接写 `typeof` 指向真实函数 (`fetchQuotes: typeof fetchQuotes`), 不手抄函数签名; 只有没有对应真实函数的字段 (`now`) 才手写签名, 原因记录在 `docs/adr/`.
 
 看板的选中行, 滚动位置和排序模式是视图状态, 放在 `useStockList` 的 `useState` 里而不是 store: 它们是"显示顺序里的下标", 而显示顺序由排序决定, store 只持按自选股文件顺序排列的行情行. 刷新后的视口锚定同样在 hook 里做 (`refreshQuotes` 只管数据), 它需要"上一次的显示顺序"; 锚定跨越一次网络往返, 期间用户仍可移动选中行, 因此它读 `viewRef` 里最新的选中行, 滚动位置和排序模式, 不读发起刷新那一帧的闭包 (否则行情返回时会把选中行拉回按下方向键之前的位置). `useStockListStore` 因此只有 `step`, `refreshQuotes` 和 `reset`.
 
@@ -113,8 +115,8 @@ Add, Remove, StockList 和 StockDetail 的复杂 store 使用 `createXxxStore(de
 
 Settings 的规则:
 
-- `src/commands/Settings/index.tsx` 只负责分组渲染.
-- `src/commands/Settings/hooks/useSettings.ts` 负责选中项, 键盘输入, option 循环, duration 格式化和行视图模型.
+- `apps/cli/src/commands/Settings/index.tsx` 只负责分组渲染.
+- `apps/cli/src/commands/Settings/hooks/useSettings.ts` 负责选中项, 键盘输入, option 循环, duration 格式化和行视图模型.
 - UI 只更新 `useSettingsStore`, 不在 command 中直接写文件. 写盘分两条路径: 增量设置变更由 `settingsPersistence` 订阅合并为 patch 保存; 整档操作 (自选股增删改) 由 store 动作调用 `settings/file.ts` 的锁内函数. 全量重置是组合命令 `settings/resetAll.ts` 的 `resetAll()`: 先重置文件, 文件失败则抛出且内存不变; 成功后再恢复设置内存默认值并重新载入自选股.
 
 React 组件和组件 hook 优先使用窄 selector. 非组件代码 (store 动作, 工具函数) 读写其他 store 时用 `useXxxStore.getState()`, 不通过 selector 订阅. 不在多个 store 中保存同一配置字段.

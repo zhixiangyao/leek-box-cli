@@ -1,0 +1,82 @@
+import { expect, test } from 'vitest'
+
+import {
+  clampSelection,
+  displayedRows,
+  rowIndex,
+  scrollOffsetToReveal,
+  SORT_MODE_CYCLE,
+  sortedRows,
+  type StockListSortMode,
+  visibleWindow,
+} from '../src/commands/StockList/lib.ts'
+import { missingRow, quoteRow, rowCodes } from './helpers/fixtures.ts'
+
+test('sortedRows 按涨跌幅排序, 缺失行始终在末尾', () => {
+  const rows = [quoteRow('sh600000', 1), missingRow('sh600001'), quoteRow('sz000001', 5), quoteRow('sz300001', -3)]
+
+  expect(sortedRows(rows, 'default')).toBe(rows)
+  expect(rowCodes(sortedRows(rows, 'desc'))).toStrictEqual(['sz000001', 'sh600000', 'sz300001', 'sh600001'])
+  expect(rowCodes(sortedRows(rows, 'asc'))).toStrictEqual(['sz300001', 'sh600000', 'sz000001', 'sh600001'])
+  expect(rowCodes(rows)).toStrictEqual(['sh600000', 'sh600001', 'sz000001', 'sz300001'])
+})
+
+test('sortedRows 保持同涨跌幅行的文件顺序', () => {
+  const rows = [quoteRow('sh600000', 2), quoteRow('sz000001', 2), quoteRow('sz300001', 2)]
+
+  expect(rowCodes(sortedRows(rows, 'desc'))).toStrictEqual(['sh600000', 'sz000001', 'sz300001'])
+  expect(rowCodes(sortedRows(rows, 'asc'))).toStrictEqual(['sh600000', 'sz000001', 'sz300001'])
+})
+
+test('SORT_MODE_CYCLE 三态循环后回到文件顺序', () => {
+  const modes: StockListSortMode[] = ['default']
+  for (let step = 0; step < 3; step += 1) {
+    modes.push(SORT_MODE_CYCLE[modes.at(-1)!])
+  }
+
+  expect(modes).toStrictEqual(['default', 'desc', 'asc', 'default'])
+})
+
+test('displayedRows 只在看板步骤下给出显示顺序', () => {
+  const rows = [quoteRow('sh600000', 1), quoteRow('sz000001', 5)]
+
+  expect(displayedRows({ type: 'loading' }, 'desc')).toStrictEqual([])
+  expect(displayedRows({ type: 'empty' }, 'desc')).toStrictEqual([])
+  expect(displayedRows({ type: 'table', rows }, 'desc').map((row) => row.code)).toStrictEqual(['sz000001', 'sh600000'])
+})
+
+test('rowIndex 与 clampSelection 把下标限制在有效范围内', () => {
+  const rows = [missingRow('sh600000'), missingRow('sz000001')]
+
+  expect(rowIndex(rows, 'sz000001')).toBe(1)
+  expect(rowIndex(rows, undefined)).toBe(0)
+  expect(rowIndex(rows, 'sh600001')).toBe(0)
+  expect(clampSelection(-5, 3)).toBe(0)
+  expect(clampSelection(9, 3)).toBe(2)
+})
+
+test('scrollOffsetToReveal 只在目标行移出窗口时才滑动窗口', () => {
+  const visible = 3
+  expect(scrollOffsetToReveal(1, 10, 0, visible)).toBe(0)
+  expect(scrollOffsetToReveal(2, 10, 0, visible)).toBe(0)
+  expect(scrollOffsetToReveal(3, 10, 0, visible)).toBe(1)
+  expect(scrollOffsetToReveal(2, 10, 4, visible)).toBe(2)
+  expect(scrollOffsetToReveal(7, 10, 5, visible)).toBe(5)
+  expect(scrollOffsetToReveal(9, 10, 5, visible)).toBe(7)
+})
+
+test('visibleWindow 将两端的偏移量限制在有效范围内', () => {
+  expect(visibleWindow(3, 10, 5)).toStrictEqual({ start: 0, end: 3 })
+  expect(visibleWindow(10, -2, 3)).toStrictEqual({ start: 0, end: 3 })
+  expect(visibleWindow(10, 99, 3)).toStrictEqual({ start: 7, end: 10 })
+})
+
+test('visibleWindow 在内容不超过可视高度时展示全部', () => {
+  expect(visibleWindow(3, 0, 3)).toStrictEqual({ start: 0, end: 3 })
+  expect(visibleWindow(0, 0, 5)).toStrictEqual({ start: 0, end: 0 })
+})
+
+test('visibleWindow 保留窗口在偏移量处而不与选中行绑定', () => {
+  expect(visibleWindow(10, 4, 3)).toStrictEqual({ start: 4, end: 7 })
+  expect(visibleWindow(10, 0, 3)).toStrictEqual({ start: 0, end: 3 })
+})

@@ -5,7 +5,6 @@
   "printWidth": 120,
   "tabWidth": 2,
   "useTabs": false,
-  "sortImports": true,
   "trailingComma": "all",
   "arrowParens": "always",
   "quoteProps": "as-needed",
@@ -13,5 +12,30 @@
   "endOfLine": "lf",
   "insertFinalNewline": true,
   "sortPackageJson": true,
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "pnpm-lock.yaml"]
+  "sortImports": {
+    "partitionByNewline": true,
+    "newlinesBetween": false,
+    "groups": [
+      "type-import",
+      ["value-builtin", "value-external"],
+      "type-internal",
+      "value-internal",
+      ["type-parent", "type-sibling", "type-index"],
+      ["value-parent", "value-sibling", "value-index"],
+      ["side_effect_style", "style"],
+      "unknown"
+    ]
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/out/**",
+    "**/.turbo/**",
+    "**/.cache/**",
+    "**/coverage/**",
+    "**/generated/**",
+    "**/*.tsbuildinfo",
+    "pnpm-lock.yaml"
+  ]
 }

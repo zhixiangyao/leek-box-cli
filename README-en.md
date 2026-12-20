@@ -221,7 +221,7 @@ If `schemaVersion` is higher than this build supports (a config written by a new
 | Command           | Description                              |
 | ----------------- | ---------------------------------------- |
 | `pnpm dev`        | Run the source code with tsx             |
-| `pnpm build`      | Build `dist/main.mjs` with Vite          |
+| `pnpm build`      | Build `apps/cli/dist/main.mjs` with Vite |
 | `pnpm preview`    | Run the build output                     |
 | `pnpm mock`       | Seed sample watchlist stocks (`--reset`) |
 | `pnpm test`       | Run tests with Vitest                    |
@@ -242,9 +242,9 @@ pnpm release
 
 The flow is:
 
-1. Verifies `package.json` has no uncommitted changes and reads the current version.
+1. Verifies `apps/cli/package.json` has no uncommitted changes and reads the current version.
 2. Select the release type: `patch` (0.0.x), `minor` (0.x.0), or `major` (x.0.0); use `↑`/`↓` (or `j`/`k`) + `enter`, or press `1`/`2`/`3` directly.
-3. Updates the `version` field in `package.json`, then creates a commit `chore(release): vX.Y.Z` and a tag `vX.Y.Z` (local only).
+3. Updates the `version` field in `apps/cli/package.json`, then creates a commit `chore(release): vX.Y.Z` and a tag `vX.Y.Z` (local only).
 4. Choose whether to push to the remote: the default is `No, keep local only` to prevent accidental pushes; choosing `Yes` pushes the current branch and the tag to `origin`.
 
 If you skip pushing here, you can push manually later:
@@ -253,11 +253,12 @@ If you skip pushing here, you can push manually later:
 git push && git push origin vX.Y.Z
 ```
 
-Pushing a `v*` tag triggers GitHub Actions (`.github/workflows/release.yml`): it verifies the tag matches the `package.json` version, runs `fmt:check`, `lint:check`, `typecheck`, `test`, and `build`, creates a GitHub Release, and publishes to npm through npm Trusted publishing (OIDC) with no long-lived token configured.
+Pushing a `v*` tag triggers GitHub Actions (`.github/workflows/release.yml`): it verifies the tag matches the `apps/cli/package.json` version, runs `fmt:check`, `lint:check`, `typecheck`, `test`, and `build`, creates a GitHub Release, and publishes to npm through npm Trusted publishing (OIDC) with no long-lived token configured.
 
 ## Tech Stack
 
 - TypeScript / ESM
+- pnpm workspaces + turbo
 - Node.js 26 (`fetch`, `util.parseArgs`, `timers/promises`, `Map.prototype.getOrInsertComputed`)
 - Ink 8 + React 19
 - Zustand 5

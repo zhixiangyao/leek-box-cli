@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          pkg_version="$(node -p "require('./package.json').version")"
+          pkg_version="$(node -p "require('./apps/cli/package.json').version")"
           tag_version="${GITHUB_REF_NAME#v}"
 
           if [ "$pkg_version" != "$tag_version" ]; then
@@ -64,7 +64,7 @@ jobs:
         run: pnpm build
 
       - name: Smoke test build
-        run: node dist/main.mjs --version
+        run: node apps/cli/dist/main.mjs --version
 
       - name: Package release assets
         shell: bash
@@ -75,7 +75,7 @@ jobs:
           script="leek-box-cli-${asset_tag}.mjs"
 
           mkdir -p release
-          cp dist/main.mjs "release/${script}"
+          cp apps/cli/dist/main.mjs "release/${script}"
           (
             cd release
             sha256sum "${script}" > SHA256SUMS
@@ -107,6 +107,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Publish to npm
+        working-directory: apps/cli
         shell: bash
         run: |
           set -euo pipefail
@@ -117,6 +118,6 @@ jobs:
           if [ -n "$published" ]; then
             echo "leek-box-cli@${version} is already published; skipping."
           else
-            npm publish --provenance --access public
+            pnpm publish --provenance --access public --no-git-checks
             echo "Published leek-box-cli@${version} to npm."
           fi

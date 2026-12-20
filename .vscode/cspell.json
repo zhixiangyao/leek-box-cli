@@ -1,0 +1,19 @@
+{
+  "ignorePaths": ["coverage", "dist", "node_modules", "pnpm-lock.yaml"],
+  "words": [
+    "braille",
+    "esbuild",
+    "gbk",
+    "ink",
+    "leek",
+    "oxfmt",
+    "oxlint",
+    "tsx",
+    "tsrs",
+    "vitest",
+    "xdg",
+    "yaozhixiang",
+    "zhixiangyao",
+    "zustand"
+  ]
+}

@@ -1,9 +1,16 @@
 # 代码和界面规范
 
+## 语言和文档
+
 - 中文使用 ASCII `, . : ; ! ? ( )`, 标点后按英文规则留空格.
 - 禁止中文全角标点, 顿号和 U+3000 空格.
 - 不使用 emoji.
-- 上述三条同样适用于 catalog 内容, 由 `tests/catalog.test.ts` 的标点守卫用例机械校验.
+- 上述规则同样适用于 catalog 内容, 由 `apps/cli/tests/catalog.test.ts` 的标点守卫用例机械校验.
+- JS/TS 不新增解释性注释, `comment/no-new-comments` 由 `plugins/oxlint-plugin-comment/src/index.ts` 机械执行. 非显而易见的决策写入 `docs/adr/`.
+- `oxlint-disable`, `eslint-disable`, `@ts-`, `/// <reference>`, `/*#__PURE__*/`, `oxfmt-ignore` 等功能性指令不受限制.
+
+## 架构和状态
+
 - 不新增兼容 alias, migration 或 deprecated API, 除非任务明确要求.
 - 不新增第二份路由, overlay, poll interval 或 settings 状态.
 - 不新增第二份文案来源: 显示文案只放 catalog, 组件与常量表存 `MessageKey` 并在渲染处解析.

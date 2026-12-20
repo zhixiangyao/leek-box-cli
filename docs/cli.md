@@ -1,8 +1,8 @@
 # CLI 启动和退出
 
-`src/cli/run.ts` 负责启动流程与顶层错误处理:
+`apps/cli/src/cli/run.ts` 负责启动流程与顶层错误处理:
 
-- `parseCli()` (`src/cli/args.ts`) 返回 command, unknownCommand, showHelp, showVersion, helpMessage 和 settingsDocument.
+- `parseCli()` (`apps/cli/src/cli/args.ts`) 返回 command, unknownCommand, showHelp, showVersion, helpMessage 和 settingsDocument.
 - showVersion 时打印 `APP_VERSION`, showHelp 时打印 helpMessage, 两者都跳过应用启动 (版本先于 help, 未知命令先于两者).
 - parseCli 内部顺序: `tryLoadSettings()` (对 `loadExistingSettings()` 的包装, 只读不创建) -> `applyLanguage` ->
   `genHelpMessage()`, 因此 help 与界面同语言. 这个包装必须留在 args.ts 且自身不抛, `applyLanguage` 必须紧跟其后;
@@ -19,7 +19,7 @@
 - 打印 help/version 前给 `process.stdout` 装 EPIPE 监听: 下游 `-h | head` 关闭管道时 Node 会在 stdout 上
   异步抛出未处理的 'error' 事件, 接不到 try/catch.
 
-`src/main.tsx` 只保留入口接线, 并把 Ink 启动作为 `startApp` 注入给 `run()` (注入使启动流程可测):
+`apps/cli/src/main.tsx` 只保留入口接线, 并把 Ink 启动作为 `startApp` 注入给 `run()` (注入使启动流程可测):
 
 调用 `run()` 之前把 `process.title` 设为 `APP_NAME`, 只影响进程列表显示.
 

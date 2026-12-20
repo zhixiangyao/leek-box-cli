@@ -1,0 +1,17 @@
+{
+  "name": "oxlint-plugin-comment",
+  "version": "0.1.0",
+  "author": "zhixiangyao <blueskyzx@icloud.com> <https://github.com/zhixiangyao>",
+  "type": "module",
+  "main": "dist/index.es.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "typecheck": "tsrs --fast --noEmit -p tsconfig.json",
+    "build": "tsrs --fast --emitDeclarationOnly && vite build"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsrs": "catalog:",
+    "vite": "catalog:"
+  }
+}

@@ -7,7 +7,7 @@
 - App 的 `useInput` 常驻注册, 在回调里用 `overlayOpen.open` 早返回, 因此只在无浮层时处理 esc(打开菜单) 和 q(退出). 不使用 `isActive`: 尺寸不足时 WindowSizeGuard 会卸载整棵子树, 浮层 (持有此时唯一活跃的 useInput) 随之消失, 一个活跃的 useInput 都不剩时 ink 会 `setRawMode(false)` 并 unref stdin, 事件循环空转触发 beforeExit, 应用会在拖动终端尺寸时退出. App 是唯一在整个进程生命周期内都挂载的组件.
 - 浮层打开后 esc 由各浮层自己处理: 详情和菜单 esc 直接关闭; DialogRemoveConfirm 在 done/error 阶段 esc 关闭, 删除进行中忽略; DialogConfirm 仅在错误态 esc 关闭.
 - 浮层按键以各自 hint 为准: hint 展示什么按键, 监听就只处理什么按键.
-- 方向键都有 vim 等价键 `h`/`j`/`k`/`l`, 判定统一走 `src/lib/keys.ts` 的 `keyDirection(input, key)`. hint 与监听并列展示 (`选择(↑/↓/j/k/gg/G)`, 网格 `移动(↑/↓/←/→/hjkl)`); 该界面不响应的方向不要写进 hint.
+- 方向键都有 vim 等价键 `h`/`j`/`k`/`l`, 判定统一走 `apps/cli/src/lib/keys.ts` 的 `keyDirection(input, key)`. hint 与监听并列展示 (`选择(↑/↓/j/k/gg/G)`, 网格 `移动(↑/↓/←/→/hjkl)`); 该界面不响应的方向不要写进 hint.
 - 底层 command 的 `useInput` 使用 `{ isActive: !overlayOpen.open }`.
 - 共享输入组件的 `isActive` 由 command 传入 `!overlayOpen.open`, 组件不自己读浮层状态: `CheckboxGrid` 必填, `TextInput` 可选并默认为 true.
 - DialogMenu 自己处理上下键, Enter 和数字快捷键. 菜单的开关就是 `useDialogMenuStore` 的 `highlightedType` (`MenuItem['type'] | undefined`), 没有第二个布尔: `open(highlightedType)` 打开并定位高亮, `close()` 置回 `undefined`, `useOverlayOpen` 据此判定 `dialogMenuOpen`; 高亮由 App 的 esc 传入当前 command (`open(command)`). `useDialogMenu` 在 `undefined` 时早返回 (防御分支, DialogMenu 只在非 `undefined` 时挂载); `MENU_ITEMS` 覆盖 `MenuItem['type']` 的全部取值 (注册表 + reset/exit), `findIndex` 必命中. 被 DialogConfirm 遮住时菜单保持挂载且高亮不变.
@@ -32,7 +32,7 @@
 
 每个 command 自己渲染 full-terminal Card 和 StatusBar. App 只渲染当前 command, 然后按序堆叠渲染浮层: DialogMenu, DialogStockDetail, DialogRemoveConfirm, DialogConfirm (最后绘制即最上层). 浮层输入由各自的 isActive 门控; DialogConfirm 打开时其余浮层变暗 (bright=false) 且输入失活, 仅确认弹窗保持明亮, 其余浮层保留挂载与状态.
 
-`src/components/` 含 Card, Dialog, AppLogo, SpaceMask, Text, StatusBar, TextInput, CheckboxGrid, MarketIndexTicker (目录: index.tsx + hooks/ + lib.ts) 与复合弹窗 (DialogMenu, DialogStockDetail, DialogRemoveConfirm, DialogConfirm). Dialog 导出 `DIALOG_CHROME` 和 `DIALOG_WIDTH_RESERVE`; WindowSizeGuard 持有 `MIN_TERMINAL_ROWS` 与 `MIN_TERMINAL_COLUMNS` (与界面语言无关的常量), 并在尺寸达标分支把 children 包进一个终端尺寸的 Box, 作为 `full` Card 百分比尺寸的基准.
+`apps/cli/src/components/` 含 Card, Dialog, AppLogo, SpaceMask, Text, StatusBar, TextInput, CheckboxGrid, MarketIndexTicker (目录: index.tsx + hooks/ + lib.ts) 与复合弹窗 (DialogMenu, DialogStockDetail, DialogRemoveConfirm, DialogConfirm). Dialog 导出 `DIALOG_CHROME` 和 `DIALOG_WIDTH_RESERVE`; WindowSizeGuard 持有 `MIN_TERMINAL_ROWS` 与 `MIN_TERMINAL_COLUMNS` (与界面语言无关的常量), 并在尺寸达标分支把 children 包进一个终端尺寸的 Box, 作为 `full` Card 百分比尺寸的基准.
 
 Card 负责:
 
@@ -49,7 +49,7 @@ Dialog 支持 `above`, `borderTopLeft`, `borderTopRight`, `borderBottomLeft`, `b
 
 `above` 渲染在 Card 之上并与 Card 居中同轴, 与 Card 之间的一行间距由 Dialog 的 `marginBottom` 提供, 槽位内容不自带外边距. 它是唯一不参与 Card 宽度也不在 Card `mask` 之内的浮层槽位: art 覆盖的单元格 (含字母之间的空格) 由 Ink 逐格重写, 自身那一带不会与底层文字串行, 左右两侧仍是底层 command 的 dim 内容. 目前只有 DialogMenu 用它与 AppLogo 搭配.
 
-AppLogo 是应用 ASCII art (两行), 各行必须等宽, 且宽度不得超过 `MIN_TERMINAL_COLUMNS` (否则在恰好卡着宽度下限的终端上 art 会被裁). `tests/appLogo.test.ts` 有守卫用例锁定这两条; 组件不铺 mask, 也不接受宽度参数.
+AppLogo 是应用 ASCII art (两行), 各行必须等宽, 且宽度不得超过 `MIN_TERMINAL_COLUMNS` (否则在恰好卡着宽度下限的终端上 art 会被裁). `apps/cli/tests/appLogo.test.ts` 有守卫用例锁定这两条; 组件不铺 mask, 也不接受宽度参数.
 
 弹窗宽度由 `components/Dialog.tsx` 的 `dialogContentWidth(...)` 与 `dialogWidth(columns, widest)` 统一计算, 各弹窗不再各写一份公式: 内容侧先取最宽的一项并套上限, 外层取标题, 内容, hint 的最大值 (下限 24), 再加 `DIALOG_CHROME` 与 `DIALOG_WIDTH_RESERVE`, 上限为终端宽度减 2. 内容是列表时把每项宽度逐个传给 `dialogContentWidth`, 不要先把整串宽度拼出来.
 
@@ -57,7 +57,7 @@ SpaceMask 用在 card 被 `mask` 时铺出内容区 clientWidth*clientHeight 个
 
 ScrollBox 用 ink 8 的 `contentOffsetY` 滚动: 视口是 `flexBasis={0} flexGrow={1} overflow="hidden"` 的 Box, 整份 list (不切片) 放在一个 `flexShrink={0}` 的 wrapper 里, `contentOffsetY` 把它上移钳制后的偏移. `flexBasis={0}` 不能省: 视口默认 `flexBasis: auto` 会以整段内容为基准尺寸, 内容高于视口时同一列的表头行会被 flex 收缩挤掉. 可视行数取 `useBoxMetrics` 的 clientHeight, 经 `onVisibleChange` 交给调用方; 偏移的钳制规则与 `commands/StockList/lib.ts` 的 `visibleWindow` 相同, 两处各有一份是分层使然 (components 不 import commands), 改一处要同时改另一处.
 
-本地 `src/components/Text.tsx` 是项目文字入口, 负责主题默认 foreground 和 overlay dim. Ink 原生 Text 只在封装内部或测试中直接使用.
+本地 `apps/cli/src/components/Text.tsx` 是项目文字入口, 负责主题默认 foreground 和 overlay dim. Ink 原生 Text 只在封装内部或测试中直接使用.
 
 CheckboxGrid 是多选网格: 方向键移动, 空格勾选, 回车提交勾选项 (至少一个才触发). 内部处理光标滚动窗口, `isActive` 控制输入, 外部通过 key 重挂载 (resetToken 变化) 清空勾选. 重挂载会把光标带回第一格, 因此另有 `defaultCursor` (可选, 默认 0, 越界时按 `clampCursor` 钳制) 与 `onCursorChange` (光标移动时回传新下标, 初始位置不回传): 删除页用它们让删除后的光标停在原来的位置 (同一个下标, 越界时落到末格). 网格自身不受这两个值影响, 它们只在挂载时读一次.
 
@@ -84,7 +84,7 @@ TextInput 和全局快捷键没有事件冒泡停止机制. TextInput 在激活�
 
 ## 主题应用
 
-`src/hooks/useTheme.ts` 是读取主题 palette 的唯一 hook. 不把 React hook 定义放在 store 文件中.
+`apps/cli/src/hooks/useTheme.ts` 是读取主题 palette 的唯一 hook. 不把 React hook 定义放在 store 文件中.
 
 主题应用规则:
 

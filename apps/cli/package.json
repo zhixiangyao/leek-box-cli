@@ -1,0 +1,62 @@
+{
+  "name": "leek-box-cli",
+  "version": "0.9.4",
+  "description": "韭菜盒子, 终端股票自选股看板, 基于 Ink 构建的交互式 CLI 工具",
+  "keywords": [
+    "a股",
+    "cli",
+    "ink",
+    "quote",
+    "stock",
+    "tui",
+    "韭菜盒子"
+  ],
+  "homepage": "https://github.com/zhixiangyao/leek-box-cli#readme",
+  "bugs": {
+    "url": "https://github.com/zhixiangyao/leek-box-cli/issues"
+  },
+  "license": "MIT",
+  "author": "zhixiangyao",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhixiangyao/leek-box-cli.git"
+  },
+  "bin": {
+    "leek-box-cli": "dist/main.mjs"
+  },
+  "files": [
+    "dist/main.mjs"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "tsx src/main.tsx",
+    "mock": "tsx scripts/mock.ts",
+    "preview": "node dist/main.mjs",
+    "------------- BUILD -------------": "",
+    "build": "vite build",
+    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "------------- TEST -------------": "",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "------------- TOOLS -------------": "",
+    "release": "tsx scripts/release.tsx"
+  },
+  "dependencies": {
+    "ink": "catalog:",
+    "react": "catalog:",
+    "string-width": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "tsrs": "catalog:",
+    "tsx": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

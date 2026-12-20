@@ -1,5 +1,25 @@
+packages:
+  - apps/**
+  - plugins/**
 allowBuilds:
   esbuild: true
   simple-git-hooks: true
   unrs-resolver: true
-minimumReleaseAge: 120
+minimumReleaseAge: 60
+catalog:
+  '@types/node': 26.6.12
+  '@types/react': 19.3.4
+  '@vitest/coverage-v8': 5.1.2
+  ink: 8.0.0
+  lint-staged: 17.7.0
+  oxfmt: 0.83.0
+  oxlint: 1.98.0
+  react: 19.3.1
+  simple-git-hooks: 2.14.0
+  string-width: 9.0.0
+  tsrs: 7.1.0
+  tsx: 4.23.16
+  turbo: 2.11.17
+  vite: 8.4.4
+  vitest: 5.1.2
+  zustand: 5.1.0

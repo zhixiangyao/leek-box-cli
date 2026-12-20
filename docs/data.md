@@ -2,7 +2,7 @@
 
 ## 轮询语义
 
-所有网络轮询使用 `src/hooks/usePolling.ts`.
+所有网络轮询使用 `apps/cli/src/hooks/usePolling.ts`.
 
 - 挂载后立即执行一次.
 - 单实例最多一个 in-flight task.
@@ -19,7 +19,7 @@
 
 ## 请求 timeout 和 minimum duration
 
-`src/api/index.ts` 的全部行情请求使用统一 timing wrapper.
+`apps/cli/src/api/index.ts` 的全部行情请求使用统一 timing wrapper.
 
 - 每次请求开始时读取最新 `requestTimeoutMs` 和 `minimumRequestDurationMs` (`api/lib/tools.ts` 直接读 `useSettingsStore.getState()`, 这就是依赖图里 api -> stores 那条边).
 - 调用者 signal 与 `AbortSignal.timeout()` 使用 `AbortSignal.any()` 合并.
@@ -35,7 +35,7 @@ API 函数: `fetchQuotes()`, `fetchQuoteNames()` (行情里只要 code 与 name 
 
 A 股颜色为涨红, 跌绿, 平灰 (trendColorMode 可切换为涨绿跌红). 停牌显示 `--` 和 `common.suspended` (英文 `Suspended`), 但只替换数值列, 代码与名称列照常显示; 接口缺失显示 `--` 和 `common.noData` (英文 `No data`).
 
-`src/api/lib/parsers.ts` 是纯解析层: `parseQuoteText()` (实时行情文本), `parseIntradayResponse()` (当日分时), `parseFiveDayResponse()` (五日分钟数据), `parseHistoricalResponse()` (日, 周, 月 K).
+`apps/cli/src/api/lib/parsers.ts` 是纯解析层: `parseQuoteText()` (实时行情文本), `parseIntradayResponse()` (当日分时), `parseFiveDayResponse()` (五日分钟数据), `parseHistoricalResponse()` (日, 周, 月 K).
 
 腾讯在名称字段里用空格把短名称补齐到固定显示宽度 (如 `万  科Ａ`, `深 赛 格`), `parseQuoteText()` 去掉全部空白字符后再写入 `Quote.name`, 名称列截断因此只按真实字符数计算.
 

@@ -85,7 +85,7 @@ $XDG_CONFIG_HOME/leek-box-cli/settings.json   # 设置了 XDG_CONFIG_HOME
 ```
 
 - `schemaVersion` 是**文档格式版本** (`CURRENT_SCHEMA_VERSION`, 当前为 2), 只在文档结构发生破坏性变更时加一: 新增可选字段不加 (旧程序按默认值接受, 新程序读旧文件也不需要迁移). v1 文件按当前规则解析, 下次写盘即去掉已移除的 `name` 字段.
-- `appVersion` 是写入这份文档的**应用版本** (`src/lib/version.ts` 取自 package.json), 只用于排查, 不参与兼容判断; 读取时缺失或非法都回落到当前应用版本, 不报错. 只判空串, 不 trim. 示例里的占位值实际写入的是当时运行的程序版本.
+- `appVersion` 是写入这份文档的**应用版本** (`apps/cli/src/lib/version.ts` 取自 `apps/cli/package.json`), 只用于排查, 不参与兼容判断; 读取时缺失或非法都回落到当前应用版本, 不报错. 只判空串, 不 trim. 示例里的占位值实际写入的是当时运行的程序版本.
 - 写盘一律盖版本: `writeSettingsFile()` 先把文档校验一遍再盖 `schemaVersion` 与 `appVersion` —— 校验拦下读不懂的文档 (版本过新的文档不该被降级重写), 盖章让这两个字段描述**写入它的程序**; 读改写路径 (`stocksAdd()` 等) 不沿用旧值.
 - 文件不存在时使用默认 settings 和预置默认自选股 (DEFAULT_STOCK_CODES: sz002156, sh600584, sh688825) 创建, addedAt 为创建时间.
 - 文件存在时严格校验 language, theme, request 和 stocks; `theme.trendColorMode` 缺失时按默认 red-up 接受, `language` 缺失时按默认 auto 接受 (schema 的可选字段默认值规则, 不是 legacy 格式迁移).
