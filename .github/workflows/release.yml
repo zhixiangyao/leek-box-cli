@@ -33,7 +33,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           cache: pnpm
 
       - name: Install dependencies
@@ -103,7 +103,7 @@ jobs:
       - name: Set up Node.js for the npm registry
         uses: actions/setup-node@v4
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Publish to npm
