@@ -99,8 +99,9 @@
 - `q`: Exit when no menu or stock details overlay is open. It does nothing while an overlay is open to prevent accidental exits. While a text input is focused, `q` is treated as input and does not exit.
 - The right side of the status bar displays `YYYY-MM-DD HH:MM:SS` in the Asia/Shanghai time zone.
 
-Language detection reads `LC_ALL`, then `LC_MESSAGES`, then `LANG`, and falls back to the Node `Intl`
-system locale when those are `C`/`POSIX` or unrecognized; if nothing matches, Simplified Chinese is used.
+Language detection reads `LC_ALL`, then `LC_MESSAGES`, then `LANG`: `C`/`POSIX` values are skipped.
+The first other value selects its matching language, or Simplified Chinese if it is unsupported. Node's
+`Intl` system locale is used only when all three are unset or neutral; if it also matches nothing, Simplified Chinese is used.
 So `LANG=zh_TW.UTF-8 leek-box-cli` starts in Traditional Chinese and `LANG=en_US.UTF-8 leek-box-cli`
 starts in English. A language chosen in Settings takes priority over the system language, and the
 `leek-box-cli -h` help text follows the configured language too.
@@ -208,7 +209,7 @@ File structure:
 }
 ```
 
-The application reloads the file every time it refreshes the dashboard, so valid external edits take effect on the next refresh. It validates `language`, `theme`, and `request`, as well as each stock's `code`, `addedAt`, and duplicate codes when reading. Writes use an inter-process lock and atomic temporary-file replacement to prevent lost concurrent updates and partial JSON files.
+The application reloads the file every time it refreshes the dashboard, so valid external edits to the watchlist take effect on the next refresh. Settings are not hot-reloaded while running; the in-memory settings remain authoritative. It validates `language`, `theme`, and `request`, as well as each stock's `code`, `addedAt`, and duplicate codes when reading. Writes use an inter-process lock and atomic temporary-file replacement to prevent lost concurrent updates and partial JSON files.
 
 Watchlist entries store the code only: names change (ex-dividend dates and the like), so a stored copy goes stale. Names always come from live quotes, and when a quote is unavailable the code is shown on its own.
 

@@ -32,7 +32,7 @@ pnpm release          # 交互式创建 release commit 和 tag
 
 ## 文档
 
-- `README.md` 和 `README-en.md` 面向使用者: 功能, 环境要求, 安装, 使用和数据源, 两者必须同步. `apps/cli/README.md` 与 `apps/cli/README-en.md` 是 npm 包副本, 随根目录同名文件同步.
+- `README.md` 和 `README-en.md` 面向使用者: 功能, 环境要求, 安装, 使用和数据源, 两者必须同步.
 - `AGENTS.md` 面向开发者和 agent: 命令, 目录大纲, 实现约定和硬约束. 不复述 ADR 的决策细节.
 - `docs/` 只保留 `adr/`. ADR 记录非显而易见的决策, 回答 "为什么", 索引和记录规则见 `docs/adr/README.md`.
 - `.agents/skills/` 记录按需执行的流程, 例如验证, 新增测试, 新增命令, 新增设置项, 发布和清理注释.
