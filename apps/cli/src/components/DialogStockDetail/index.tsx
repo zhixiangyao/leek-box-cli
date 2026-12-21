@@ -3,7 +3,7 @@ import stringWidth from 'string-width'
 
 import { useTranslation } from '../../hooks/useTranslation.ts'
 import { EMPTY_VALUE, formatPercent, formatPrice, formatSigned, trendColor } from '../../lib/format.ts'
-import { headerRow, missingRow, quoteRow, stockDetailColumns, tableWidth } from '../../lib/quoteTable.ts'
+import { headerRow, missingRow, quoteRow, stockDetailColumns, tableWidth, truncateName } from '../../lib/quoteTable.ts'
 import { useSettingsStore } from '../../stores/useSettingsStore.ts'
 import Dialog, { DIALOG_CHROME, dialogWidth } from '../Dialog.tsx'
 import QuoteRow from '../QuoteRow.tsx'
@@ -21,7 +21,31 @@ export default function DialogStockDetail() {
   const periodOption = CHART_PERIOD_OPTIONS.find((option) => option.value === period)
   const periodLabel = periodOption ? t(periodOption.labelKey) : undefined
   const hint = t('dialogStockDetail.hint')
-  const widest = Math.max(tableWidth(columnsForLocale), stringWidth(hint))
+  const displayName = truncateName(quote?.name ?? EMPTY_VALUE)
+  const currentText = quote ? formatPrice(quote.current) : EMPTY_VALUE
+  const changePercentText = quote
+    ? suspended
+      ? t('common.suspended')
+      : formatPercent(quote.changePercent)
+    : EMPTY_VALUE
+  const changeText = quote ? formatSigned(quote.change) : EMPTY_VALUE
+  const headerLeftWidth =
+    (code === undefined ? 1 : 2) +
+    1 +
+    stringWidth(displayName) +
+    1 +
+    stringWidth(code ?? EMPTY_VALUE) +
+    1 +
+    stringWidth(currentText) +
+    1 +
+    stringWidth(changePercentText) +
+    1 +
+    stringWidth(changeText)
+  const headerRightWidth = CHART_PERIOD_OPTIONS.reduce(
+    (width, option, index) => width + (index > 0 ? 1 : 0) + 3 + stringWidth(t(option.labelKey)),
+    0,
+  )
+  const widest = Math.max(tableWidth(columnsForLocale), stringWidth(hint), headerLeftWidth + headerRightWidth + 6)
   const width = dialogWidth(columns, widest)
   const stockChartWidth = width - DIALOG_CHROME
 
@@ -31,7 +55,7 @@ export default function DialogStockDetail() {
         <Text bright>
           <StockLogo code={code} bright />
           <Text> </Text>
-          <Text bright>{quote?.name ?? EMPTY_VALUE}</Text>
+          <Text bright>{displayName}</Text>
           <Text> </Text>
           <Text bright color="gray">
             {code ?? EMPTY_VALUE}

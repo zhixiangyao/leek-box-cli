@@ -7,9 +7,15 @@ import { expect, test } from 'vitest'
 
 import type { Quote } from '../../src/api/types.ts'
 import type { StockEntry } from '../../src/settings/schema.ts'
+import { t } from '../../src/i18n/core.ts'
 import { yesNoErrorMessage } from '../../src/lib/yesNo.ts'
 import { loadStocks } from '../../src/settings/file.ts'
-import { createStockAddStore, type StockAddDependencies, useStockAddStore } from '../../src/stores/useStockAddStore.ts'
+import {
+  createStockAddStore,
+  MAX_STOCK_ADD_CODES,
+  type StockAddDependencies,
+  useStockAddStore,
+} from '../../src/stores/useStockAddStore.ts'
 import { quote, stockEntry } from '../helpers/fixtures.ts'
 
 const addStore = (overrides: Partial<StockAddDependencies> = {}) =>
@@ -55,6 +61,26 @@ test('StockAdd store 空输入或无法识别的代码记录错误并重挂载�
   await store.getState().handleCodeInput('abc')
   expect(store.getState().codeInput.error).toBe('无法识别股票代码, 请用英文逗号分隔 6 位股票代码.')
   expect(store.getState().codeInput.resetToken).toBe(token + 1)
+})
+
+test('StockAdd store 超过单次添加上限时留在输入态并提示', async () => {
+  let fetchCalls = 0
+  const store = createStockAddStore({
+    stocksAdd: async () => 0,
+    fetchQuotes: async () => {
+      fetchCalls += 1
+      return []
+    },
+    normalizeCode: (value) => `sh${value}`,
+    now: () => '2026-08-20T00:00:00.000Z',
+  })
+  const codes = Array.from({ length: MAX_STOCK_ADD_CODES + 1 }, (_unused, index) => String(index).padStart(6, '0'))
+
+  await store.getState().handleCodeInput(codes.join(','))
+
+  expect(store.getState().step).toStrictEqual({ type: 'input-code' })
+  expect(store.getState().codeInput.error).toBe(t('stockAdd.tooManyCodes', { max: MAX_STOCK_ADD_CODES }))
+  expect(fetchCalls).toBe(0)
 })
 
 test('StockAdd store 重复输入的代码只校验并展示一份', async () => {

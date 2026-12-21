@@ -2,9 +2,10 @@ import { Box } from 'ink'
 import { expect, test } from 'vitest'
 
 import DialogStockDetail from '../../../src/components/DialogStockDetail/index.tsx'
-import { t } from '../../../src/i18n/core.ts'
+import { setActiveLocale, t } from '../../../src/i18n/core.ts'
 import { EMPTY_VALUE } from '../../../src/lib/format.ts'
 import { useDialogStockDetailStore } from '../../../src/stores/useDialogStockDetailStore.ts'
+import { useSettingsStore } from '../../../src/stores/useSettingsStore.ts'
 import { useStockListStore } from '../../../src/stores/useStockListStore.ts'
 import { BOARD_COLUMNS, BOARD_ROWS, resetStores } from '../../helpers/app.tsx'
 import { quote } from '../../helpers/fixtures.ts'
@@ -61,6 +62,43 @@ test('详情弹窗渲染标题, 周期快捷键与加载文案', async () => {
     for (const key of ['1', '2', '3', '4', '5', '6']) {
       expect(text).toContain(`[${key}]`)
     }
+  } finally {
+    await unmountApp(instance)
+    resetStores()
+  }
+})
+
+test('英文详情顶栏长名称截断后仍完整显示行情字段', async () => {
+  resetStores()
+  useSettingsStore.getState().updateSettings({ language: 'en' })
+  setActiveLocale('en')
+  openDetail()
+  useStockListStore.setState({
+    step: {
+      type: 'table',
+      rows: [
+        {
+          kind: 'quote',
+          code: 'sh600000',
+          quote: quote({
+            name: '上海浦东发展银行',
+            current: 12.34,
+            change: 1.23,
+            changePercent: 11.11,
+          }),
+        },
+      ],
+    },
+  })
+  const { output, instance } = renderDetail()
+
+  try {
+    const frame = await waitForFrame(output, 0, (candidate) => plain(candidate).includes('+1.23'))
+    const text = plain(frame)
+    expect(text).toContain('上海浦东...')
+    expect(text).toContain('12.34')
+    expect(text).toContain('+11.11%')
+    expect(text).toContain('+1.23')
   } finally {
     await unmountApp(instance)
     resetStores()

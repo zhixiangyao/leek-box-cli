@@ -49,6 +49,8 @@ export const zhHant = {
   'stockAdd.confirmPrompt': '確認新增至自選股? (y/n): ',
   'stockAdd.saving': '正在新增 {count} 個股票...',
   'stockAdd.invalidCode': '無法識別股票代碼, 請用英文逗號分隔 6 位股票代碼.',
+  'stockAdd.tooManyCodes': '一次最多新增 {max} 個股票, 請分批輸入.',
+  'stockAdd.moreCandidates': '... 另外 {count} 個',
   'stockAdd.missingCodes': '未找到股票代碼: {codes}.',
   'stockAdd.cancelled': '已取消.',
   'stockAdd.alreadyExists': '{entries} 已在自選股中.',

@@ -47,6 +47,8 @@ export type Message = {
   'stockAdd.confirmPrompt': string
   'stockAdd.saving': MessageValue
   'stockAdd.invalidCode': string
+  'stockAdd.tooManyCodes': string
+  'stockAdd.moreCandidates': string
   'stockAdd.missingCodes': string
   'stockAdd.cancelled': string
   'stockAdd.alreadyExists': string

@@ -150,6 +150,39 @@ test('确认阶段列出候选股票并显示 y/n 输入错误', async () => {
   }
 })
 
+test('确认阶段候选过多时截断列表并保留确认输入', async () => {
+  const output = new CaptureOutput(BOARD_COLUMNS, BOARD_ROWS)
+
+  resetStores()
+  stubBoardRows([])
+  useCommandStore.setState({ command: 'stock-add' })
+
+  const instance = renderApp(output)
+
+  try {
+    await waitForFrame(output, 0, (candidate) => plain(candidate).includes(t('stockAdd.codePrompt')))
+
+    const after = output.frames.length
+    const entries = Array.from({ length: 30 }, (_unused, index) => ({
+      code: `sh60${String(index).padStart(4, '0')}`,
+      name: `股票${index}`,
+      current: 10 + index,
+    }))
+    useStockAddStore.setState({ step: { type: 'confirm', entries } })
+
+    const more = t('stockAdd.moreCandidates', { count: 7 })
+    const frame = await waitForFrame(output, after, (candidate) => plain(candidate).includes(more))
+    const text = plain(frame)
+    expect(text).toContain(more)
+    expect(text).toContain(t('stockAdd.confirmPrompt'))
+    expect(text).not.toContain(t('stockAdd.candidate', { name: '股票29', code: 'sh600029', price: formatPrice(39) }))
+    assertFrameSize(frame, BOARD_COLUMNS, BOARD_ROWS)
+  } finally {
+    await unmountApp(instance)
+    resetStores()
+  }
+})
+
 test('保存阶段显示正在添加的股票数量', async () => {
   const output = new CaptureOutput(BOARD_COLUMNS, BOARD_ROWS)
 

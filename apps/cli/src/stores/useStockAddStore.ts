@@ -8,6 +8,8 @@ import { errorMessage } from '../lib/error.ts'
 import { parseYesNo, yesNoErrorMessage } from '../lib/yesNo.ts'
 import { stocksAdd } from '../settings/file.ts'
 
+export const MAX_STOCK_ADD_CODES = 50
+
 type StockAddCandidate = Pick<Quote, 'code' | 'name' | 'current'>
 
 export type StockAddStep =
@@ -90,6 +92,15 @@ export function createStockAddStore(dependencies: StockAddDependencies = default
           return
         }
         const codes = [...new Set(normalizedCodes)] as string[]
+        if (codes.length > MAX_STOCK_ADD_CODES) {
+          set((state) => ({
+            codeInput: {
+              error: t('stockAdd.tooManyCodes', { max: MAX_STOCK_ADD_CODES }),
+              resetToken: state.codeInput.resetToken + 1,
+            },
+          }))
+          return
+        }
 
         set((state) => ({ codeInput: { error: undefined, resetToken: state.codeInput.resetToken + 1 } }))
         set({ step: { type: 'checking', codes } })

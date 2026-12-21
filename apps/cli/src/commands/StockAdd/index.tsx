@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react'
 
+import { useWindowSize } from 'ink'
+
 import ActionResult from '../../components/ActionResult.tsx'
 import Card from '../../components/Card.tsx'
 import StatusBar from '../../components/StatusBar.tsx'
@@ -13,10 +15,12 @@ import { isAddResultStep } from '../../stores/useStockAddStore.ts'
 import { useStockAdd } from './hooks/useStockAdd.ts'
 
 export default function StockAdd() {
+  const { rows } = useWindowSize()
   const overlayOpen = useOverlayOpen()
   const theme = useTheme()
   const { t } = useTranslation()
   const { step, codeInput, confirmInput, handleCodeInput, handleConfirm, handleSubmit } = useStockAdd()
+  const candidateRows = Math.max(1, rows - 9)
   let content: ReactNode
 
   if (isAddResultStep(step)) {
@@ -52,10 +56,12 @@ export default function StockAdd() {
       }
 
       case 'confirm': {
+        const visibleEntries = step.entries.slice(0, candidateRows)
+        const remainingCount = step.entries.length - visibleEntries.length
         content = (
           <>
             <Text color="cyan">{t('stockAdd.found')}</Text>
-            {step.entries.map((entry) => (
+            {visibleEntries.map((entry) => (
               <Text key={entry.code}>
                 {t('stockAdd.candidate', {
                   name: entry.name,
@@ -64,6 +70,7 @@ export default function StockAdd() {
                 })}
               </Text>
             ))}
+            {remainingCount > 0 && <Text color="gray">{t('stockAdd.moreCandidates', { count: remainingCount })}</Text>}
             {confirmInput.error && <Text color="red">{confirmInput.error}</Text>}
             <TextInput
               key={`confirm-${confirmInput.resetToken}`}

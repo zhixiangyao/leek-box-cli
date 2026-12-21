@@ -52,6 +52,8 @@ export const en = {
     other: 'Adding {count} stocks...',
   },
   'stockAdd.invalidCode': 'Unrecognized stock code. Use 6-digit codes separated by commas.',
+  'stockAdd.tooManyCodes': 'Add at most {max} stocks at a time. Enter them in batches.',
+  'stockAdd.moreCandidates': '... and {count} more',
   'stockAdd.missingCodes': 'No quotes found for: {codes}.',
   'stockAdd.cancelled': 'Cancelled.',
   'stockAdd.alreadyExists': '{entries} already in the watchlist.',
