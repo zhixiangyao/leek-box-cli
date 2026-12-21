@@ -37,7 +37,7 @@ const parseIntradayRows = (rows: unknown): IntradayPoint[] => {
   return points
 }
 
-export function parseQuoteText(text: string): Quote[] {
+export function parseQuoteText(text: string, { allowEmpty = false }: { allowEmpty?: boolean } = {}): Quote[] {
   const quotes: Quote[] = []
   for (const part of text.split(';')) {
     const match = /^v_([a-z]{2}\d{6})="([^"]*)"/.exec(part.trim())
@@ -67,7 +67,10 @@ export function parseQuoteText(text: string): Quote[] {
     })
   }
 
-  if (quotes.length === 0) throw new Error(t('api.error.noQuotes'))
+  if (quotes.length === 0) {
+    if (allowEmpty) return quotes
+    throw new Error(t('api.error.noQuotes'))
+  }
   return quotes
 }
 

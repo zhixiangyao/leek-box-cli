@@ -9,6 +9,7 @@ import {
 
 test('parseQuoteText 在没有任何有效行情时抛错', () => {
   expect(() => parseQuoteText('garbage without quotes')).toThrow(/未查询到任何行情数据/)
+  expect(parseQuoteText('garbage without quotes', { allowEmpty: true })).toStrictEqual([])
 })
 
 test('parseQuoteText 映射腾讯字段并跳过格式错误的记录', () => {

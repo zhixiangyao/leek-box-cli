@@ -1,6 +1,15 @@
+import { setTimeout as delay } from 'node:timers/promises'
+
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { fetchFiveDay, fetchHistorical, fetchIntraday, fetchQuoteNames, fetchQuotes } from '../../src/api/index.ts'
+import {
+  fetchFiveDay,
+  fetchHistorical,
+  fetchIntraday,
+  fetchQuoteNames,
+  fetchQuotes,
+  QUOTE_BATCH_CONCURRENCY,
+} from '../../src/api/index.ts'
 import { setActiveLocale, t } from '../../src/i18n/core.ts'
 import { DEFAULT_LOCALE } from '../../src/i18n/locale.ts'
 import { useSettingsStore } from '../../src/stores/useSettingsStore.ts'
@@ -59,6 +68,76 @@ test('fetchQuotes 请求实时行情接口并用 GBK 解码响应', async () => 
   )
   expect(quotes.map((quote) => quote.code)).toStrictEqual(['sh600000', 'sz000001'])
   expect(quotes[0]).toMatchObject({ current: 10.25, changePercent: 2.5 })
+})
+
+test('fetchQuotes 按 100 个代码分批并保持请求顺序', async () => {
+  const codes = Array.from({ length: 205 }, (_unused, index) => `sh${String(index).padStart(6, '0')}`)
+  const fetchMock = vi.fn(async (url: string) => {
+    const batch = url.split('q=')[1]!.split(',')
+    return {
+      ok: true,
+      arrayBuffer: async () => new TextEncoder().encode(quoteResponseText(batch)),
+    }
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  const quotes = await fetchQuotes(codes)
+  const requestedBatches = fetchMock.mock.calls.map(([url]) => String(url).split('q=')[1]!.split(','))
+
+  expect(requestedBatches.map((batch) => batch.length)).toStrictEqual([100, 100, 5])
+  expect(requestedBatches.flat()).toStrictEqual(codes)
+  expect(quotes.map((quote) => quote.code)).toStrictEqual(codes)
+})
+
+test('fetchQuotes 限制同时在途的批次数量', async () => {
+  const codes = Array.from({ length: 1000 }, (_unused, index) => `sh${String(index).padStart(6, '0')}`)
+  let active = 0
+  let maxActive = 0
+  const fetchMock = vi.fn(async (url: string) => {
+    active += 1
+    maxActive = Math.max(maxActive, active)
+    try {
+      await delay(5)
+      const batch = url.split('q=')[1]!.split(',')
+      return {
+        ok: true,
+        arrayBuffer: async () => new TextEncoder().encode(quoteResponseText(batch)),
+      }
+    } finally {
+      active -= 1
+    }
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  const quotes = await fetchQuotes(codes)
+
+  expect(quotes).toHaveLength(1000)
+  expect(maxActive).toBe(QUOTE_BATCH_CONCURRENCY)
+})
+
+test('fetchQuotes 批次失败后停止调度并中止在途请求', async () => {
+  const codes = Array.from({ length: 1000 }, (_unused, index) => `sh${String(index).padStart(6, '0')}`)
+  const signals: AbortSignal[] = []
+  let calls = 0
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    calls += 1
+    if (init?.signal) signals.push(init.signal)
+    if (calls === 1) throw new Error('boom')
+    await delay(10)
+    const batch = url.split('q=')[1]!.split(',')
+    return {
+      ok: true,
+      arrayBuffer: async () => new TextEncoder().encode(quoteResponseText(batch)),
+    }
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  await expect(fetchQuotes(codes)).rejects.toThrow('boom')
+  await delay(50)
+
+  expect(calls).toBe(QUOTE_BATCH_CONCURRENCY)
+  expect(signals).toHaveLength(QUOTE_BATCH_CONCURRENCY)
+  expect(signals.every((signal) => signal.aborted)).toBe(true)
 })
 
 test('fetchQuotes 对非 2xx 响应抛错', async () => {
