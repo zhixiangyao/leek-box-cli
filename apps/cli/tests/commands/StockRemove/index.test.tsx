@@ -84,6 +84,32 @@ test('删除页加载失败时显示错误信息', async () => {
   }
 })
 
+test('删除页行情名称加载失败时仍保留代码网格', async () => {
+  const output = new CaptureOutput(BOARD_COLUMNS, BOARD_ROWS)
+
+  resetStores()
+  stubBoardRows([])
+  stubRemoveEntries([removeEntry('sh600000')])
+  useCommandStore.setState({ command: 'stock-remove' })
+
+  const instance = renderApp(output)
+
+  try {
+    await waitForFrame(output, 0, (candidate) => plain(candidate).includes('sh600000'))
+
+    const after = output.frames.length
+    useStockRemoveStore.setState({ entries: [removeEntry('sh600000')], errorMessage: '网络错误' })
+    const frame = await waitForFrame(output, after, (candidate) => plain(candidate).includes('网络错误'))
+    const text = plain(frame)
+    expect(text).toContain('网络错误')
+    expect(text).toContain('sh600000')
+    assertFrameSize(frame, BOARD_COLUMNS, BOARD_ROWS)
+  } finally {
+    await unmountApp(instance)
+    resetStores()
+  }
+})
+
 test('删除网格在条目没有名称时单元格只显示代码', async () => {
   const output = new CaptureOutput(BOARD_COLUMNS, BOARD_ROWS)
 

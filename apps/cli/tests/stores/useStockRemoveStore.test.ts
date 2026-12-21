@@ -180,7 +180,7 @@ test('StockRemove store 陈旧的一轮行情名称不会覆盖新一轮网格',
   expect(store.getState().entries).toStrictEqual([removeEntry('sh600000', '浦发银行'), removeEntry('sz000001')])
 })
 
-test('StockRemove store 行情失败时暴露错误并清空网格', async () => {
+test('StockRemove store 行情失败时保留代码网格并暴露错误', async () => {
   let fails = true
   const store = removeStore({
     loadStocks: async () => [stockEntry('sh600000')],
@@ -191,12 +191,52 @@ test('StockRemove store 行情失败时暴露错误并清空网格', async () =>
   })
 
   await store.getState().loadEntries()
-  expect(store.getState().entries).toStrictEqual([])
+  expect(store.getState().entries).toStrictEqual([removeEntry('sh600000')])
   expect(store.getState().errorMessage).toBe('网络错误')
 
   fails = false
   await store.getState().loadEntries()
   expect(store.getState().entries).toStrictEqual([removeEntry('sh600000', '浦发银行')])
+  expect(store.getState().errorMessage).toBeUndefined()
+})
+
+test('StockRemove store 行情失败后移除全部代码会清空错误', async () => {
+  const store = removeStore({
+    loadStocks: async () => [stockEntry('sh600000')],
+    fetchQuoteNames: async (): Promise<QuoteName[]> => {
+      throw new Error('网络错误')
+    },
+  })
+
+  await store.getState().loadEntries()
+  expect(store.getState().errorMessage).toBe('网络错误')
+
+  store.getState().removeByCodes(['sh600000'])
+  expect(store.getState().entries).toStrictEqual([])
+  expect(store.getState().errorMessage).toBeUndefined()
+})
+
+test('StockRemove store 删除全部条目后名称请求失败不回写错误', async () => {
+  let rejectNames!: (error: Error) => void
+  const store = removeStore({
+    loadStocks: async () => [stockEntry('sh600000')],
+    fetchQuoteNames: () =>
+      new Promise<QuoteName[]>((_resolve, reject) => {
+        rejectNames = reject
+      }),
+  })
+
+  const pending = store.getState().loadEntries()
+  await delay(0)
+  expect(store.getState().entries).toStrictEqual([removeEntry('sh600000')])
+
+  store.getState().removeByCodes(['sh600000'])
+  expect(store.getState().entries).toStrictEqual([])
+  expect(store.getState().errorMessage).toBeUndefined()
+
+  rejectNames(new Error('网络错误'))
+  await pending
+  expect(store.getState().entries).toStrictEqual([])
   expect(store.getState().errorMessage).toBeUndefined()
 })
 

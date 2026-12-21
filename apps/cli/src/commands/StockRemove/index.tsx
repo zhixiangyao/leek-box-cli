@@ -31,19 +31,22 @@ export default function StockRemove() {
     )
   } else {
     content = (
-      <CheckboxGrid<StockRemoveEntry>
-        key={resetToken}
-        items={entries}
-        getKey={(entry) => entry.code}
-        getLabel={(entry) => entry.name ?? entry.code}
-        getHint={(entry) => (entry.name === undefined ? undefined : entry.code)}
-        columnCount={columnCount}
-        columnGap={columnGap}
-        isActive={!overlayOpen.open}
-        defaultCursor={cursor}
-        onCursorChange={onCursorChange}
-        onSubmit={openRemoveConfirm}
-      />
+      <>
+        {!!errorMessage && <Text color="yellow">{errorMessage}</Text>}
+        <CheckboxGrid<StockRemoveEntry>
+          key={resetToken}
+          items={entries}
+          getKey={(entry) => entry.code}
+          getLabel={(entry) => entry.name ?? entry.code}
+          getHint={(entry) => (entry.name === undefined ? undefined : entry.code)}
+          columnCount={columnCount}
+          columnGap={columnGap}
+          isActive={!overlayOpen.open}
+          defaultCursor={cursor}
+          onCursorChange={onCursorChange}
+          onSubmit={openRemoveConfirm}
+        />
+      </>
     )
   }
 

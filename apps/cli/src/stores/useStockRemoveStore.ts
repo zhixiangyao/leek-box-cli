@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 
+import type { StockEntry } from '../settings/schema.ts'
 import { fetchQuoteNames } from '../api/index.ts'
 import { errorMessage } from '../lib/error.ts'
 import { loadStocks } from '../settings/file.ts'
@@ -32,26 +33,39 @@ export function createStockRemoveStore(dependencies: StockRemoveDependencies = d
     loadEntries: async () => {
       const currentGeneration = ++generation
       set({ entries: [], errorMessage: undefined })
+      let stocks: StockEntry[]
       try {
-        const stocks = await dependencies.loadStocks()
+        stocks = await dependencies.loadStocks()
+      } catch (error) {
         if (isStale(currentGeneration)) return
-        const codes = stocks.map(({ code }) => code)
-        set({ entries: stocks.map(({ code }) => ({ code, name: undefined })) })
+        set({ entries: [], errorMessage: errorMessage(error) })
+        return
+      }
+      if (isStale(currentGeneration)) return
+      const codes = stocks.map(({ code }) => code)
+      set({ entries: stocks.map(({ code }) => ({ code, name: undefined })) })
+
+      try {
         const fetchedQuoteNames = await dependencies.fetchQuoteNames(codes)
         if (isStale(currentGeneration)) return
         const nameByCode = new Map(fetchedQuoteNames)
         set((state) => ({ entries: state.entries.map(({ code }) => ({ code, name: nameByCode.get(code) })) }))
       } catch (error) {
         if (isStale(currentGeneration)) return
-        set({ entries: [], errorMessage: errorMessage(error) })
+        const message = errorMessage(error)
+        set((state) => (state.entries.length > 0 ? { errorMessage: message } : state))
       }
     },
     removeByCodes: (codes) => {
       const drop = new Set(codes)
-      set((state) => ({
-        entries: state.entries.filter((entry) => !drop.has(entry.code)),
-        resetToken: state.resetToken + 1,
-      }))
+      set((state) => {
+        const entries = state.entries.filter((entry) => !drop.has(entry.code))
+        return {
+          entries,
+          errorMessage: entries.length === 0 && state.entries.length > 0 ? undefined : state.errorMessage,
+          resetToken: state.resetToken + 1,
+        }
+      })
     },
   }))
 }
