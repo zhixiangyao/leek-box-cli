@@ -16,10 +16,8 @@ const mountPolling = (
   onError: (error: unknown) => void,
   options: Options,
 ) => {
-  let refresh: (() => void) | undefined
-
   const harness: ComponentType<{ opts: Options }> = ({ opts }) => {
-    refresh = usePolling(task, { ...opts, onError }).refresh
+    usePolling(task, { ...opts, onError })
     return createElement(Text, null, 'polling')
   }
 
@@ -30,7 +28,6 @@ const mountPolling = (
   return {
     instance,
     rerender: (next: Options) => instance.rerender(createElement(harness, { opts: next })),
-    refresh: () => refresh?.(),
   }
 }
 
@@ -144,41 +141,6 @@ test('任务抛错时调用 onError 并继续下一轮', async () => {
     expect(errors[0]).toStrictEqual(new Error('接口超时'))
     await vi.advanceTimersByTimeAsync(100)
     await waitFor(() => errors.length === 2)
-  } finally {
-    await unmountApp(instance)
-  }
-})
-
-test('refresh 清除定时器并立即执行, 请求中时忽略', async () => {
-  const signals: AbortSignal[] = []
-  let release: (() => void) | undefined
-  const { instance, refresh } = mountPolling(
-    async (signal) => {
-      signals.push(signal)
-      if (signals.length === 1) {
-        await new Promise<void>((resolve) => {
-          release = resolve
-        })
-      }
-    },
-    ignoreError,
-    { intervalMs: 100 },
-  )
-
-  try {
-    await waitFor(() => signals.length === 1)
-    await vi.advanceTimersByTimeAsync(50)
-
-    refresh?.()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(signals).toHaveLength(1)
-
-    release?.()
-    await vi.advanceTimersByTimeAsync(0)
-    refresh?.()
-    await waitFor(() => signals.length === 2)
-    await vi.advanceTimersByTimeAsync(100)
-    await waitFor(() => signals.length === 3)
   } finally {
     await unmountApp(instance)
   }

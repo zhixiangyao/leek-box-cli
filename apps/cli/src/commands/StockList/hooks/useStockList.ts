@@ -48,7 +48,7 @@ export function useStockList() {
   const scaledColumns = scaleColumns(columnsForLocale, contentWidth)
   const rows = displayedRows(step, sortMode)
 
-  async function refreshAndAnchor(signal: AbortSignal) {
+  async function refreshAndAnchor(signal?: AbortSignal) {
     const beforeRows = displayedRows(useStockListStore.getState().step, viewRef.current.sortMode)
     await refreshQuotes(signal)
     const view = viewRef.current
@@ -83,7 +83,7 @@ export function useStockList() {
     setScrollOffset(scrollOffsetToReveal(nextIndex, rows.length, scrollOffset, visible))
   }
 
-  const { refresh } = usePolling(refreshAndAnchor, { intervalMs: pollIntervalMs })
+  usePolling(refreshAndAnchor, { intervalMs: pollIntervalMs })
   usePolling(refreshIndices, { intervalMs: pollIntervalMs })
 
   useEffect(() => () => reset(), [reset])
@@ -124,7 +124,9 @@ export function useStockList() {
       } else if (input === 'd') {
         if (selectedRow) {
           const name = selectedRow.kind === 'quote' ? selectedRow.quote.name : undefined
-          openRemoveConfirm([{ code: selectedRow.code, name }], refresh)
+          openRemoveConfirm([{ code: selectedRow.code, name }], () => {
+            void refreshAndAnchor()
+          })
         }
       } else if (direction === 'up') {
         moveSelection(-1)

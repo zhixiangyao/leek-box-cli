@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 type PollingOptions = {
   enabled?: boolean
@@ -8,7 +8,6 @@ type PollingOptions = {
 }
 
 type PollingControl = {
-  refresh?: () => void
   reschedule?: () => void
 }
 
@@ -33,8 +32,6 @@ export function usePolling(
     intervalRef.current = intervalMs
     onErrorRef.current = onError
   }, [task, intervalMs, onError])
-
-  const refresh = useCallback(() => controlRef.current.refresh?.(), [])
 
   useEffect(() => {
     if (!enabled) {
@@ -83,11 +80,6 @@ export function usePolling(
     const startRun = () => void run()
 
     controlRef.current = {
-      refresh: () => {
-        if (runtime.inFlight) return
-        clearTimer()
-        startRun()
-      },
       reschedule: () => {
         if (runtime.inFlight) return
         clearTimer()
@@ -108,6 +100,4 @@ export function usePolling(
   useEffect(() => {
     controlRef.current.reschedule?.()
   }, [intervalMs])
-
-  return { refresh }
 }
