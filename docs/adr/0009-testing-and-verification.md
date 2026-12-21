@@ -9,7 +9,7 @@ Ink 组件的测试同时受终端尺寸, 颜色环境, 系统语言, 真实定�
 
 ## 决策
 
-- 一个源文件一个测试文件, 文件名取自源文件. `apps/cli/tests/architecture.test.ts` 是跨文件守卫的刻意例外, 新增全局约束继续放这里.
+- 一个源文件一个测试文件, `apps/cli/tests/` 的目录镜像 `src/`, 测试路径把 `src/` 换成 `tests/` 并补 `.test` 后缀, 文件名与源文件一致. `apps/cli/tests/architecture.test.ts` 是跨文件守卫的刻意例外, 新增全局约束继续放这里.
 - 涉及 settings 或 stocks 的测试必须隔离 `XDG_CONFIG_HOME`.
 - 断言渲染帧或文案的测试必须固定语言. `activeLocale` 初值是 zh-hans, 但 `language: auto` 会跟随环境, 所以由 `resetStores()` 和相关 `beforeEach` 显式固定.
 - `FORCE_COLOR` 由 `apps/cli/vitest.config.ts` 的 `test.env` 提供, 必须在任何模块加载前生效. chalk 在模块求值时定下颜色档位, 测试文件里再设已经太迟.

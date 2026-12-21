@@ -32,10 +32,10 @@ UI 只更新 `useSettingsStore`, 不直接写文件. 持久化由 `settingsPersi
 
 更新:
 
-- `apps/cli/tests/useSettingsStore.test.ts` 的字段覆盖用例, 让 `settingsEqual()` 和 `settingsPatch()` 识别新字段.
+- `apps/cli/tests/stores/useSettingsStore.test.ts` 的字段覆盖用例, 让 `settingsEqual()` 和 `settingsPatch()` 识别新字段.
 - 数值项的边界覆盖用例.
-- `apps/cli/tests/schema.test.ts` 和 `apps/cli/tests/file.test.ts` 的文档解析, 写盘和版本判断用例.
-- `apps/cli/tests/settingsCommand.test.tsx` 的分组顺序和显示文案.
+- `apps/cli/tests/settings/schema.test.ts` 和 `apps/cli/tests/settings/file.test.ts` 的文档解析, 写盘和版本判断用例.
+- `apps/cli/tests/commands/Settings/index.test.tsx` 的分组顺序和显示文案.
 
 ## 5. 文档和验证
 

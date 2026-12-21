@@ -26,7 +26,7 @@ pnpm lint:check       # Oxlint 检查, 不写入
 pnpm release          # 交互式创建 release commit 和 tag
 ```
 
-单个测试文件: `pnpm --filter leek-box-cli exec vitest run tests/<file>.test.ts`.
+单个测试文件: `pnpm --filter leek-box-cli exec vitest run tests/<path>/<file>.test.ts`.
 
 `dev`, `mock`, `preview` 和 `release` 通过 pnpm filter 直接运行, 不经过 turbo: 交互式 CLI 需要原始 stdin, turbo 不转发终端输入. 构建, 类型检查和测试使用 turbo 编排.
 
@@ -84,7 +84,7 @@ apps/cli/
   src/api/                   HTTP 请求, 腾讯响应解析器, 代码归一化与 timing wrapper
   src/settings/              schema, file, lock, persistence
   src/lib/                   纯工具: format, error, is, keys, yesNo, quoteTable, version, polyfill
-  tests/                     一个源文件一个测试文件; tests/helpers/ 是共享设施
+  tests/                     镜像 src/ 目录结构, 一个源文件一个测试文件; tests/helpers/ 是共享设施
   scripts/                   mock 与 release
 plugins/oxlint-plugin-comment/  本地 Oxlint 注释规则插件
 docs/adr/                    架构决策记录
@@ -137,7 +137,7 @@ UI 和输入:
 
 测试:
 
-- 一个源文件一个测试文件, 放 `apps/cli/tests/`; 跨文件守卫放 `apps/cli/tests/architecture.test.ts`.
+- 测试目录镜像 `src/`, 一个源文件一个测试文件, 测试路径把 `src/` 换成 `tests/` 并补 `.test` 后缀; 跨文件守卫放 `apps/cli/tests/architecture.test.ts`.
 - 测试必须隔离 `XDG_CONFIG_HOME`, 涉及渲染帧或文案时固定语言 (`setActiveLocale(DEFAULT_LOCALE)`).
 - 改动 `ColumnSpec.widths`, `format.ts` 单位档位或 `Settings` 字段时必须同步对应的守卫用例.
 

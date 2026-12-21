@@ -36,7 +36,7 @@ description: 新增一个命令的完整流程. 覆盖注册表, 组件映射, �
 
 ## 5. 测试
 
-新增 `apps/cli/tests/<feature>.test.tsx` 或 `apps/cli/tests/<feature>Lib.test.ts`, 至少覆盖:
+新增 `apps/cli/tests/commands/<Feature>/index.test.tsx`, 纯函数放同目录 `lib.test.ts`, 至少覆盖:
 
 - 命令自己的 title 和 hint 整串.
 - 每个按键, 包括 vim 等价键.

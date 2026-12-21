@@ -25,4 +25,4 @@
 ## 影响
 
 - 新增文案先改 `types.ts`, 再同步三份 catalog.
-- 改动列宽或单位档位必须同步 `apps/cli/tests/quoteTable.test.ts` 和 `apps/cli/tests/windowSizeGuard.test.tsx` 的守卫常量.
+- 改动列宽或单位档位必须同步 `apps/cli/tests/lib/quoteTable.test.ts` 和 `apps/cli/tests/components/WindowSizeGuard.test.tsx` 的守卫常量.

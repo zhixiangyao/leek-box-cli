@@ -7,14 +7,14 @@ description: 新增测试文件的命名, 环境隔离, 渲染等待和守卫用
 
 ## 1. 文件位置和命名
 
-测试放在 `apps/cli/tests/`, 一个源文件一个测试文件, 文件名取自源文件并首字母小写:
+测试目录镜像 `src/`, 一个源文件一个测试文件, 测试路径把 `src/` 换成 `tests/` 并补 `.test` 后缀, 文件名与源文件一致:
 
-- `src/api/index.ts` -> `tests/api.test.ts`.
-- `src/commands/StockList/index.tsx` -> `tests/stockList.test.tsx`.
-- 命令目录与 settings 目录重名时命令侧带 `Command` 后缀: `tests/settingsCommand.test.tsx`.
-- 命令或组件的 `lib.ts` 用 `<feature>Lib.test.ts`.
+- `src/api/index.ts` -> `tests/api/index.test.ts`.
+- `src/commands/StockList/index.tsx` -> `tests/commands/StockList/index.test.tsx`.
+- `src/commands/StockList/lib.ts` -> `tests/commands/StockList/lib.test.ts`.
+- `src/components/CheckboxGrid/index.tsx` -> `tests/components/CheckboxGrid/index.test.tsx`.
 
-跨文件全局约束放 `tests/architecture.test.ts`, 不拆成多个无主文件.
+跨文件全局约束放 `tests/architecture.test.ts`, 不拆成多个无主文件. `src/app.tsx` 和 `src/main.tsx` 的测试直接放在 `tests/` 根目录, 与 `src/` 根文件对应.
 
 ## 2. 环境隔离
 
@@ -36,9 +36,9 @@ description: 新增测试文件的命名, 环境隔离, 渲染等待和守卫用
 
 ## 4. 守卫用例
 
-- 改动列宽或单位档位时更新 `tests/quoteTable.test.ts` 和 `tests/windowSizeGuard.test.tsx` 的常量.
-- 新增 `Settings` 字段时更新 `tests/useSettingsStore.test.ts` 的字段覆盖用例.
-- 新增 `Quote` 字段时更新 `tests/useStockListStore.test.ts` 的 `quotesEqual` 覆盖用例.
+- 改动列宽或单位档位时更新 `tests/lib/quoteTable.test.ts` 和 `tests/components/WindowSizeGuard.test.tsx` 的常量.
+- 新增 `Settings` 字段时更新 `tests/stores/useSettingsStore.test.ts` 的字段覆盖用例.
+- 新增 `Quote` 字段时更新 `tests/stores/useStockListStore.test.ts` 的 `quotesEqual` 覆盖用例.
 - 新增数值设置时同步 `SETTING_LIMITS` 和边界覆盖用例.
 
 ## 5. 验证
